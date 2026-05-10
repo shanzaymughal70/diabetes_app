@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up – DiabetesAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --sky:      #0ea5e9;
+      --sky-dark: #0369a1;
+      --sky-deep: #082f49;
+      --mint:     #10b981;
+      --slate:    #1e293b;
+      --muted:    #64748b;
+      --glass:    rgba(255,255,255,0.07);
+      --border:   rgba(255,255,255,0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      min-height: 100vh;
+      background: #030c14;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ── Animated Background ── */
+    .bg-scene {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse 80% 60% at 20% 10%, #0a2540 0%, transparent 60%),
+                  radial-gradient(ellipse 60% 80% at 80% 90%, #041d30 0%, transparent 60%),
+                  #030c14;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      animation: float 8s ease-in-out infinite;
+    }
+    .orb-1 { width:380px; height:380px; background:#0ea5e9; top:-100px; left:-80px; animation-delay:0s; }
+    .orb-2 { width:280px; height:280px; background:#10b981; bottom:-60px; right:-60px; animation-delay:-3s; }
+    .orb-3 { width:200px; height:200px; background:#3b82f6; top:40%; right:10%; animation-delay:-5s; }
+    .orb-4 { width:150px; height:150px; background:#0ea5e9; bottom:20%; left:5%; animation-delay:-2s; }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-24px) scale(1.05); }
+    }
+
+    /* Grid dots pattern */
+    .grid-pattern {
+      position: fixed; inset: 0; z-index: 0;
+      background-image: radial-gradient(circle, rgba(14,165,233,0.15) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black, transparent);
+    }
+
+    /* ── Layout ── */
+    .page-wrapper {
+      position: relative; z-index: 10;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* ── Left Panel ── */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px 70px;
+      position: relative;
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 56px;
+      animation: slideDown 0.7s cubic-bezier(.22,1,.36,1) both;
+    }
+    .brand-icon {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--sky), var(--mint));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: #fff;
+      box-shadow: 0 0 24px rgba(14,165,233,0.5);
+    }
+    .brand-name { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+    .brand-tag  { font-size: 11px; color: var(--sky); font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; }
+
+    .left-headline {
+      animation: slideUp 0.8s cubic-bezier(.22,1,.36,1) 0.1s both;
+    }
+    .left-headline h1 {
+      font-size: 3rem; font-weight: 800; color: #fff; line-height: 1.1;
+      letter-spacing: -1.5px; margin-bottom: 16px;
+    }
+    .left-headline h1 span {
+      background: linear-gradient(90deg, var(--sky), var(--mint));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .left-headline p { font-size: 1rem; color: #94a3b8; line-height: 1.7; max-width: 340px; }
+
+    .features {
+      margin-top: 44px;
+      display: flex; flex-direction: column; gap: 16px;
+      animation: slideUp 0.8s cubic-bezier(.22,1,.36,1) 0.2s both;
+    }
+    .feature-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 18px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .feature-item:hover { border-color: rgba(14,165,233,0.4); transform: translateX(4px); }
+    .feature-icon {
+      width: 36px; height: 36px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .fi-blue  { background: rgba(14,165,233,0.2); color: var(--sky); }
+    .fi-green { background: rgba(16,185,129,0.2); color: var(--mint); }
+    .fi-purple{ background: rgba(139,92,246,0.2); color: #a78bfa; }
+    .feature-text strong { display:block; color:#e2e8f0; font-size:0.88rem; font-weight:600; }
+    .feature-text span   { color: #64748b; font-size: 0.78rem; }
+
+    /* ECG line */
+    .ecg-container {
+      margin-top: 44px;
+      animation: slideUp 0.8s cubic-bezier(.22,1,.36,1) 0.3s both;
+    }
+    .ecg-label { font-size: 11px; color: #475569; font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; margin-bottom: 8px; }
+    .ecg-svg { width: 100%; opacity: 0.6; }
+    .ecg-path { stroke-dasharray: 600; stroke-dashoffset: 600; animation: drawECG 2.5s 0.5s ease forwards; }
+    @keyframes drawECG { to { stroke-dashoffset: 0; } }
+
+    /* ── Right Panel (Form) ── */
+    .right-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 60px;
+      position: relative;
+    }
+
+    .form-card {
+      width: 100%; max-width: 460px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 24px;
+      padding: 44px 44px 40px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05) inset;
+      animation: cardIn 0.9s cubic-bezier(.22,1,.36,1) 0.15s both;
+    }
+    @keyframes cardIn {
+      from { opacity:0; transform: translateY(30px) scale(0.97); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+
+    .form-card h2 { font-size: 1.6rem; font-weight: 700; color: #f1f5f9; letter-spacing: -0.5px; margin-bottom: 4px; }
+    .form-card .subtitle { font-size: 0.88rem; color: #64748b; margin-bottom: 32px; }
+    .form-card .subtitle a { color: var(--sky); text-decoration: none; font-weight: 600; transition: color 0.2s; }
+    .form-card .subtitle a:hover { color: var(--mint); }
+
+    /* Flash messages */
+    .flash-box {
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; } }
+    .flash-error   { background: rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; }
+    .flash-success { background: rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); color:#6ee7b7; }
+    .flash-warning { background: rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); color:#fcd34d; }
+
+    /* Input fields */
+    .input-group-custom { margin-bottom: 18px; }
+    .input-group-custom label {
+      display: block;
+      font-size: 0.78rem; font-weight: 600;
+      color: #94a3b8; letter-spacing: 0.5px;
+      text-transform: uppercase; margin-bottom: 7px;
+    }
+    .input-wrap { position: relative; }
+    .input-wrap .ico {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: #475569; font-size: 14px; pointer-events: none;
+      transition: color 0.3s;
+    }
+    .input-wrap input {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.88rem;
+      padding: 12px 42px 12px 40px;
+      outline: none;
+      transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+    }
+    .input-wrap input::placeholder { color: #334155; }
+    .input-wrap input:focus {
+      border-color: var(--sky);
+      background: rgba(14,165,233,0.07);
+      box-shadow: 0 0 0 3px rgba(14,165,233,0.15);
+    }
+    .input-wrap input:focus + .ico-after,
+    .input-wrap input:focus ~ .ico { color: var(--sky); }
+
+    .toggle-pw {
+      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      color: #475569; background: none; border: none; cursor: pointer;
+      font-size: 14px; padding: 0;
+      transition: color 0.2s;
+    }
+    .toggle-pw:hover { color: var(--sky); }
+
+    /* Password strength */
+    .pw-strength { margin-top: 6px; display: flex; gap: 4px; }
+    .pw-bar { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.08); transition: background 0.3s; }
+    .pw-bar.active-weak   { background: #ef4444; }
+    .pw-bar.active-medium { background: #f59e0b; }
+    .pw-bar.active-strong { background: var(--mint); }
+    .pw-hint { font-size: 0.72rem; color: #475569; margin-top: 4px; }
+
+    /* Submit button */
+    .btn-signup {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--sky), #2563eb);
+      color: #fff;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+      box-shadow: 0 4px 20px rgba(14,165,233,0.4);
+      margin-top: 10px;
+      letter-spacing: 0.3px;
+    }
+    .btn-signup:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(14,165,233,0.55);
+      filter: brightness(1.1);
+    }
+    .btn-signup:active { transform: translateY(0); }
+    .btn-signup .ripple {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: scale(0); animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+    @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+    /* Terms */
+    .terms {
+      font-size: 0.75rem; color: #475569; text-align: center;
+      margin-top: 16px; line-height: 1.6;
+    }
+    .terms a { color: var(--sky); text-decoration: none; }
+
+    /* Divider */
+    .divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; }
+    .divider hr { flex: 1; border: none; border-top: 1px solid rgba(255,255,255,0.08); }
+    .divider span { font-size: 0.75rem; color: #475569; }
+
+    /* Social-like trust badges */
+    .trust-row { display: flex; justify-content: center; gap: 20px; }
+    .trust-item { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: #475569; }
+    .trust-item i { font-size: 12px; color: var(--mint); }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .page-wrapper { grid-template-columns: 1fr; }
+      .left-panel { display: none; }
+      .right-panel { padding: 40px 24px; }
+      .form-card { padding: 36px 28px; }
+    }
+
+    @keyframes slideDown { from { opacity:0; transform:translateY(-16px); } to { opacity:1; transform:none; } }
+    @keyframes slideUp   { from { opacity:0; transform:translateY(16px);  } to { opacity:1; transform:none; } }
+  </style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-scene">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+</div>
+<div class="grid-pattern"></div>
+
+<div class="page-wrapper">
+
+  <!-- ── LEFT PANEL ── -->
+  <div class="left-panel">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+      <div>
+        <div class="brand-name">DiabetesAI</div>
+        <div class="brand-tag">ML HEALTH PREDICTOR</div>
+      </div>
+    </div>
+
+    <div class="left-headline">
+      <h1>Your Health,<br><span>Predicted.</span></h1>
+      <p>Join thousands using AI-powered diabetes risk assessment based on clinical parameters.</p>
+    </div>
+
+    <div class="features">
+      <div class="feature-item">
+        <div class="feature-icon fi-blue"><i class="fa-solid fa-brain"></i></div>
+        <div class="feature-text">
+          <strong>Logistic Regression Model</strong>
+          <span>Trained on real clinical data from Kaggle</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon fi-green"><i class="fa-solid fa-bolt"></i></div>
+        <div class="feature-text">
+          <strong>Instant Prediction</strong>
+          <span>Results in milliseconds, anytime</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon fi-purple"><i class="fa-solid fa-shield-halved"></i></div>
+        <div class="feature-text">
+          <strong>Secure & Private</strong>
+          <span>OTP login, hashed passwords, SQLite</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ecg-container">
+      <div class="ecg-label">LIVE ECG SIMULATION</div>
+      <svg class="ecg-svg" viewBox="0 0 400 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path class="ecg-path" d="M0 30 L40 30 L55 30 L60 10 L68 50 L76 10 L84 30 L100 30
+                                   L120 30 L135 30 L140 10 L148 50 L156 10 L164 30 L180 30
+                                   L200 30 L215 30 L220 10 L228 50 L236 10 L244 30 L260 30
+                                   L280 30 L295 30 L300 10 L308 50 L316 10 L324 30 L340 30
+                                   L360 30 L375 30 L380 10 L388 50 L396 10 L400 30"
+              stroke="url(#ecgGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <defs>
+          <linearGradient id="ecgGrad" x1="0" y1="0" x2="400" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%"   stop-color="#0ea5e9" />
+            <stop offset="100%" stop-color="#10b981" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ── RIGHT PANEL (FORM) ── -->
+  <div class="right-panel">
+    <div class="form-card">
+      <h2>Create Account</h2>
+      <p class="subtitle">Already have one? <a href="{{ url_for('login') }}">Sign in →</a></p>
+
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+          <div class="flash-box flash-{{ cat }}">
+            <i class="fa-solid {% if cat == 'error' %}fa-circle-xmark{% elif cat == 'success' %}fa-circle-check{% else %}fa-triangle-exclamation{% endif %}"></i>
+            {{ msg }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('signup') }}" id="signupForm" novalidate>
+
+        <!-- Name -->
+        <div class="input-group-custom">
+          <label for="name">Full Name</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-user ico"></i>
+            <input type="text" id="name" name="name"
+                   placeholder="Apna naam likhein"
+                   value="{{ name|default('') }}" required autocomplete="name" />
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="input-group-custom">
+          <label for="email">Email Address</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-envelope ico"></i>
+            <input type="email" id="email" name="email"
+                   placeholder="Email address"
+                   value="{{ email|default('') }}" required autocomplete="email" />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="input-group-custom">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock ico"></i>
+            <input type="password" id="password" name="password"
+                   placeholder="Min 6 characters" required />
+            <button type="button" class="toggle-pw" onclick="togglePw('password','eyePw')">
+              <i class="fa-solid fa-eye" id="eyePw"></i>
+            </button>
+          </div>
+          <div class="pw-strength" id="pwStrength">
+            <div class="pw-bar" id="bar1"></div>
+            <div class="pw-bar" id="bar2"></div>
+            <div class="pw-bar" id="bar3"></div>
+          </div>
+          <div class="pw-hint" id="pwHint">Enter a password to check strength</div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="input-group-custom">
+          <label for="confirm_password">Confirm Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock-open ico"></i>
+            <input type="password" id="confirm_password" name="confirm_password"
+                   placeholder="Repeat your password" required />
+            <button type="button" class="toggle-pw" onclick="togglePw('confirm_password','eyeConfirm')">
+              <i class="fa-solid fa-eye" id="eyeConfirm"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-signup" id="submitBtn" onclick="rippleEffect(event, this)">
+          <i class="fa-solid fa-user-plus" style="margin-right:8px;"></i>Create My Account
+        </button>
+
+        <!-- Terms -->
+        <p class="terms">
+          By signing up you agree to our
+          <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+        </p>
+      </form>
+
+      <div class="divider"><hr /><span>secure platform</span><hr /></div>
+
+      <div class="trust-row">
+        <div class="trust-item"><i class="fa-solid fa-shield-halved"></i> Encrypted</div>
+        <div class="trust-item"><i class="fa-solid fa-lock"></i> OTP Login</div>
+        <div class="trust-item"><i class="fa-solid fa-database"></i> Private</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── Toggle Password Visibility ── */
+  function togglePw(fieldId, iconId) {
+    const f = document.getElementById(fieldId);
+    const i = document.getElementById(iconId);
+    if (f.type === 'password') {
+      f.type = 'text';
+      i.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+      f.type = 'password';
+      i.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+  }
+
+  /* ── Password Strength ── */
+  document.getElementById('password').addEventListener('input', function() {
+    const val = this.value;
+    const b1  = document.getElementById('bar1');
+    const b2  = document.getElementById('bar2');
+    const b3  = document.getElementById('bar3');
+    const hint = document.getElementById('pwHint');
+
+    [b1,b2,b3].forEach(b => b.className = 'pw-bar');
+
+    if (val.length === 0) {
+      hint.textContent = 'Enter a password to check strength';
+      hint.style.color = '#475569';
+    } else if (val.length < 6) {
+      b1.classList.add('active-weak');
+      hint.textContent = 'Too short – min 6 characters';
+      hint.style.color = '#ef4444';
+    } else if (val.length < 10 || !/[A-Z]/.test(val) || !/[0-9]/.test(val)) {
+      b1.classList.add('active-medium');
+      b2.classList.add('active-medium');
+      hint.textContent = 'Medium – add uppercase & numbers for strength';
+      hint.style.color = '#f59e0b';
+    } else {
+      b1.classList.add('active-strong');
+      b2.classList.add('active-strong');
+      b3.classList.add('active-strong');
+      hint.textContent = 'Strong password ✓';
+      hint.style.color = '#10b981';
+    }
+  });
+
+  /* ── Ripple Effect ── */
+  function rippleEffect(e, btn) {
+    const circle = document.createElement('span');
+    const d = Math.max(btn.clientWidth, btn.clientHeight);
+    const rect = btn.getBoundingClientRect();
+    circle.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX-rect.left-d/2}px;top:${e.clientY-rect.top-d/2}px`;
+    circle.classList.add('ripple');
+    btn.appendChild(circle);
+    setTimeout(() => circle.remove(), 700);
+  }
+
+  /* ── Confirm password live check ── */
+  document.getElementById('confirm_password').addEventListener('input', function() {
+    const pw = document.getElementById('password').value;
+    this.style.borderColor = this.value && this.value !== pw ? '#ef4444' : '';
+  });
+</script>
+</body>
+</html>

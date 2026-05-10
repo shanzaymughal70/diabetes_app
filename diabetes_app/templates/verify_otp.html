@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify OTP – DiabetesAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root { --sky:#0ea5e9;--mint:#10b981; }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Sora',sans-serif;min-height:100vh;background:#030c14;
+      display:flex;align-items:center;justify-content:center;overflow:hidden;}
+    .bg-scene{position:fixed;inset:0;z-index:0;
+      background:radial-gradient(ellipse 80% 60% at 20% 10%,#0a2540,transparent 60%),
+                radial-gradient(ellipse 60% 80% at 80% 90%,#041d30,transparent 60%),#030c14;}
+    .orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35;animation:float 8s ease-in-out infinite;}
+    .orb-1{width:380px;height:380px;background:#0ea5e9;top:-100px;left:-80px;}
+    .orb-2{width:280px;height:280px;background:#10b981;bottom:-60px;right:-60px;animation-delay:-3s;}
+    @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-20px);}}
+    .grid-pattern{position:fixed;inset:0;z-index:0;
+      background-image:radial-gradient(circle,rgba(14,165,233,.15) 1px,transparent 1px);
+      background-size:40px 40px;
+      mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,black,transparent);}
+
+    .wrapper{position:relative;z-index:10;width:100%;max-width:420px;padding:24px;}
+
+    .brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:28px;
+      animation:slideDown 0.7s cubic-bezier(.22,1,.36,1) both;}
+    .brand-icon{width:46px;height:46px;background:linear-gradient(135deg,var(--sky),var(--mint));
+      border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;
+      box-shadow:0 0 22px rgba(14,165,233,.5);}
+    .brand-name{font-size:19px;font-weight:700;color:#fff;}
+    .brand-tag{font-size:10px;color:var(--sky);font-family:'JetBrains Mono',monospace;letter-spacing:1px;}
+    @keyframes slideDown{from{opacity:0;transform:translateY(-14px);}to{opacity:1;transform:none;}}
+
+    .card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);border-radius:24px;
+      padding:42px 38px 36px;backdrop-filter:blur(20px);
+      box-shadow:0 24px 80px rgba(0,0,0,.5);
+      animation:cardIn 0.9s cubic-bezier(.22,1,.36,1) .15s both;}
+    @keyframes cardIn{from{opacity:0;transform:translateY(28px) scale(.97);}to{opacity:1;transform:none;}}
+
+    .lock-icon{width:64px;height:64px;background:linear-gradient(135deg,rgba(14,165,233,.2),rgba(16,185,129,.2));
+      border-radius:18px;display:flex;align-items:center;justify-content:center;
+      font-size:28px;color:var(--sky);margin:0 auto 22px;
+      box-shadow:0 0 28px rgba(14,165,233,.25);
+      animation:pulse 2s ease-in-out infinite;}
+    @keyframes pulse{0%,100%{box-shadow:0 0 28px rgba(14,165,233,.25);}50%{box-shadow:0 0 42px rgba(14,165,233,.45);}}
+
+    h2{font-size:1.5rem;font-weight:700;color:#f1f5f9;text-align:center;letter-spacing:-.5px;margin-bottom:6px;}
+    .subtitle{font-size:.85rem;color:#64748b;text-align:center;margin-bottom:28px;line-height:1.5;}
+    .subtitle strong{color:#94a3b8;}
+
+    .flash-box{border-radius:10px;padding:10px 14px;font-size:.82rem;font-weight:500;
+      margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+    .flash-error{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#fca5a5;}
+    .flash-success{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);color:#6ee7b7;}
+    .flash-warning{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:#fcd34d;}
+
+    /* OTP boxes */
+    .otp-row{display:flex;gap:10px;justify-content:center;margin-bottom:28px;}
+    .otp-box{width:52px;height:62px;background:rgba(255,255,255,.05);
+      border:2px solid rgba(255,255,255,.10);border-radius:12px;
+      color:#f1f5f9;font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;
+      text-align:center;outline:none;caret-color:var(--sky);
+      transition:border-color .25s,background .25s,box-shadow .25s;}
+    .otp-box:focus{border-color:var(--sky);background:rgba(14,165,233,.08);
+      box-shadow:0 0 0 3px rgba(14,165,233,.18);}
+    .otp-box.filled{border-color:rgba(16,185,129,.5);}
+
+    /* Hidden real input */
+    #otp{display:none;}
+
+    .btn-verify{width:100%;padding:13px;
+      background:linear-gradient(135deg,var(--sky),#2563eb);color:#fff;
+      font-family:'Sora',sans-serif;font-size:.91rem;font-weight:700;
+      border:none;border-radius:10px;cursor:pointer;position:relative;overflow:hidden;
+      transition:transform .2s,box-shadow .2s,filter .2s;
+      box-shadow:0 4px 20px rgba(14,165,233,.4);}
+    .btn-verify:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(14,165,233,.55);filter:brightness(1.1);}
+    .btn-verify .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.3);
+      transform:scale(0);animation:ripple .6s linear;pointer-events:none;}
+    @keyframes ripple{to{transform:scale(4);opacity:0;}}
+
+    .resend{text-align:center;margin-top:18px;font-size:.8rem;color:#64748b;}
+    .resend a{color:var(--sky);text-decoration:none;font-weight:600;}
+
+    /* Timer */
+    .timer{text-align:center;margin-bottom:14px;}
+    .timer-ring{display:inline-flex;align-items:center;gap:8px;
+      background:rgba(14,165,233,.08);border:1px solid rgba(14,165,233,.2);
+      border-radius:20px;padding:5px 14px;font-size:.78rem;color:#94a3b8;}
+    .timer-ring i{color:var(--sky);}
+    #countdown{font-family:'JetBrains Mono',monospace;color:var(--sky);font-weight:700;}
+
+    @media(max-width:480px){.otp-box{width:42px;height:52px;font-size:1.2rem;}.wrapper{padding:16px;}.card{padding:32px 22px;}}
+  </style>
+</head>
+<body>
+<div class="bg-scene">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div>
+</div>
+<div class="grid-pattern"></div>
+
+<div class="wrapper">
+  <div class="brand">
+    <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+    <div><div class="brand-name">DiabetesAI</div><div class="brand-tag">ML HEALTH PREDICTOR</div></div>
+  </div>
+
+  <div class="card">
+    <div class="lock-icon"><i class="fa-solid fa-shield-halved"></i></div>
+    <h2>Verify Your Identity</h2>
+    <p class="subtitle">
+      We sent a 6-digit OTP to<br><strong>{{ masked_email }}</strong>
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="flash-box flash-{{ cat }}">
+          <i class="fa-solid {% if cat == 'error' %}fa-circle-xmark{% else %}fa-circle-check{% endif %}"></i>
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="timer">
+      <div class="timer-ring">
+        <i class="fa-regular fa-clock"></i>
+        OTP expires in <span id="countdown">10:00</span>
+      </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('verify_otp') }}" id="otpForm">
+      <!-- Visual OTP boxes -->
+      <div class="otp-row" id="otpBoxes">
+        <input class="otp-box" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]" />
+        <input class="otp-box" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]" />
+        <input class="otp-box" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]" />
+        <input class="otp-box" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]" />
+        <input class="otp-box" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]" />
+        <input class="otp-box" maxlength="1" type="text" inputmode="numeric" pattern="[0-9]" />
+      </div>
+      <!-- Real hidden input -->
+      <input type="hidden" name="otp" id="otp" />
+
+      <button type="submit" class="btn-verify" id="verifyBtn" onclick="submitOTP(event, this)">
+        <i class="fa-solid fa-check-circle" style="margin-right:8px;"></i>Verify & Login
+      </button>
+    </form>
+
+    <div class="resend">
+      Didn't get the code? <a href="{{ url_for('login') }}">Request again →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── OTP box logic ── */
+  const boxes = document.querySelectorAll('.otp-box');
+  boxes.forEach((box, i) => {
+    box.addEventListener('input', e => {
+      const v = e.target.value.replace(/\D/g,'');
+      box.value = v;
+      box.classList.toggle('filled', v !== '');
+      if (v && i < boxes.length - 1) boxes[i+1].focus();
+    });
+    box.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !box.value && i > 0) boxes[i-1].focus();
+    });
+    box.addEventListener('paste', e => {
+      e.preventDefault();
+      const pasted = e.clipboardData.getData('text').replace(/\D/g,'').slice(0,6);
+      [...pasted].forEach((ch, j) => { if (boxes[j]) { boxes[j].value = ch; boxes[j].classList.add('filled'); } });
+      if (boxes[Math.min(pasted.length, 5)]) boxes[Math.min(pasted.length, 5)].focus();
+    });
+  });
+
+  function submitOTP(e, btn) {
+    const otp = [...boxes].map(b => b.value).join('');
+    document.getElementById('otp').value = otp;
+    if (otp.length !== 6) { e.preventDefault(); return; }
+    const c = document.createElement('span');
+    const d = Math.max(btn.clientWidth, btn.clientHeight);
+    const r = btn.getBoundingClientRect();
+    c.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+    c.classList.add('ripple'); btn.appendChild(c);
+    setTimeout(()=>c.remove(),700);
+  }
+
+  /* ── Countdown ── */
+  let total = 10 * 60;
+  const cdEl = document.getElementById('countdown');
+  const timer = setInterval(() => {
+    total--;
+    const m = String(Math.floor(total/60)).padStart(2,'0');
+    const s = String(total%60).padStart(2,'0');
+    cdEl.textContent = `${m}:${s}`;
+    if (total <= 0) { clearInterval(timer); cdEl.textContent = 'Expired'; cdEl.style.color='#ef4444'; }
+  }, 1000);
+
+  boxes[0].focus();
+</script>
+</body>
+</html>

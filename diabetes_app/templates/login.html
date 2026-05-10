@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – DiabetesAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --sky: #0ea5e9; --sky-dark: #0369a1; --mint: #10b981;
+      --glass: rgba(255,255,255,0.05); --border: rgba(255,255,255,0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      min-height: 100vh;
+      background: #030c14;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative;
+    }
+
+    .bg-scene { position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse 80% 60% at 20% 10%, #0a2540 0%, transparent 60%),
+                  radial-gradient(ellipse 60% 80% at 80% 90%, #041d30 0%, transparent 60%), #030c14; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.35;
+      animation: float 8s ease-in-out infinite; }
+    .orb-1 { width:380px;height:380px;background:#0ea5e9;top:-100px;left:-80px;animation-delay:0s; }
+    .orb-2 { width:280px;height:280px;background:#10b981;bottom:-60px;right:-60px;animation-delay:-3s; }
+    .orb-3 { width:200px;height:200px;background:#3b82f6;top:40%;right:10%;animation-delay:-5s; }
+    @keyframes float { 0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-24px) scale(1.05);} }
+
+    .grid-pattern {
+      position: fixed; inset: 0; z-index: 0;
+      background-image: radial-gradient(circle, rgba(14,165,233,0.15) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black, transparent);
+    }
+
+    .login-wrapper {
+      position: relative; z-index: 10;
+      width: 100%; max-width: 440px;
+      padding: 24px;
+    }
+
+    .brand { display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:32px;
+      animation: slideDown 0.7s cubic-bezier(.22,1,.36,1) both; }
+    .brand-icon { width:48px;height:48px;background:linear-gradient(135deg,var(--sky),var(--mint));
+      border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;
+      box-shadow:0 0 24px rgba(14,165,233,0.5); }
+    .brand-name { font-size:20px;font-weight:700;color:#fff;letter-spacing:-0.5px; }
+    .brand-tag  { font-size:10px;color:var(--sky);font-family:'JetBrains Mono',monospace;letter-spacing:1px; }
+
+    .form-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 24px; padding: 42px 40px 36px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04) inset;
+      animation: cardIn 0.9s cubic-bezier(.22,1,.36,1) 0.15s both;
+    }
+    @keyframes cardIn { from{opacity:0;transform:translateY(30px) scale(0.97);}to{opacity:1;transform:none;} }
+    @keyframes slideDown { from{opacity:0;transform:translateY(-16px);}to{opacity:1;transform:none;} }
+
+    .form-card h2 { font-size:1.55rem;font-weight:700;color:#f1f5f9;letter-spacing:-0.5px;margin-bottom:4px; }
+    .form-card .subtitle { font-size:0.87rem;color:#64748b;margin-bottom:28px; }
+    .form-card .subtitle a { color:var(--sky);text-decoration:none;font-weight:600; }
+    .form-card .subtitle a:hover { color:var(--mint); }
+
+    .flash-box { border-radius:10px;padding:10px 14px;font-size:0.82rem;font-weight:500;
+      margin-bottom:18px;display:flex;align-items:center;gap:8px;animation:fadeIn 0.4s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(-4px);}to{opacity:1;} }
+    .flash-error   { background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fca5a5; }
+    .flash-success { background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7; }
+    .flash-warning { background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);color:#fcd34d; }
+
+    .input-group-custom { margin-bottom: 18px; }
+    .input-group-custom label { display:block;font-size:0.76rem;font-weight:600;color:#94a3b8;
+      letter-spacing:0.5px;text-transform:uppercase;margin-bottom:7px; }
+    .input-wrap { position:relative; }
+    .input-wrap .ico { position:absolute;left:14px;top:50%;transform:translateY(-50%);
+      color:#475569;font-size:14px;pointer-events:none;transition:color 0.3s; }
+    .input-wrap input { width:100%;background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.10);border-radius:10px;color:#e2e8f0;
+      font-family:'Sora',sans-serif;font-size:0.87rem;
+      padding:12px 42px 12px 40px;outline:none;
+      transition:border-color 0.25s,background 0.25s,box-shadow 0.25s; }
+    .input-wrap input::placeholder { color:#334155; }
+    .input-wrap input:focus { border-color:var(--sky);background:rgba(14,165,233,0.07);
+      box-shadow:0 0 0 3px rgba(14,165,233,0.15); }
+    .input-wrap input:focus ~ .ico { color:var(--sky); }
+    .toggle-pw { position:absolute;right:14px;top:50%;transform:translateY(-50%);
+      color:#475569;background:none;border:none;cursor:pointer;font-size:14px;padding:0;transition:color 0.2s; }
+    .toggle-pw:hover { color:var(--sky); }
+
+    .btn-login { width:100%;padding:13px;
+      background:linear-gradient(135deg,var(--sky),#2563eb);color:#fff;
+      font-family:'Sora',sans-serif;font-size:0.91rem;font-weight:700;
+      border:none;border-radius:10px;cursor:pointer;overflow:hidden;position:relative;
+      transition:transform 0.2s,box-shadow 0.2s,filter 0.2s;
+      box-shadow:0 4px 20px rgba(14,165,233,0.4);margin-top:8px;letter-spacing:0.3px; }
+    .btn-login:hover { transform:translateY(-2px);box-shadow:0 8px 30px rgba(14,165,233,0.55);filter:brightness(1.1); }
+    .btn-login:active { transform:translateY(0); }
+    .btn-login .ripple { position:absolute;border-radius:50%;background:rgba(255,255,255,0.3);
+      transform:scale(0);animation:ripple 0.6s linear;pointer-events:none; }
+    @keyframes ripple { to{transform:scale(4);opacity:0;} }
+
+    .divider { display:flex;align-items:center;gap:12px;margin:22px 0; }
+    .divider hr { flex:1;border:none;border-top:1px solid rgba(255,255,255,0.08); }
+    .divider span { font-size:0.74rem;color:#475569; }
+
+    .trust-row { display:flex;justify-content:center;gap:20px; }
+    .trust-item { display:flex;align-items:center;gap:6px;font-size:0.71rem;color:#475569; }
+    .trust-item i { font-size:12px;color:var(--mint); }
+
+    @media(max-width:500px){.form-card{padding:32px 22px;}.login-wrapper{padding:16px;}}
+  </style>
+</head>
+<body>
+<div class="bg-scene">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+</div>
+<div class="grid-pattern"></div>
+
+<div class="login-wrapper">
+  <div class="brand">
+    <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+    <div>
+      <div class="brand-name">DiabetesAI</div>
+      <div class="brand-tag">ML HEALTH PREDICTOR</div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <h2>Welcome Back 👋</h2>
+    <p class="subtitle">Don't have an account? <a href="{{ url_for('signup') }}">Sign up free →</a></p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="flash-box flash-{{ cat }}">
+          <i class="fa-solid {% if cat == 'error' %}fa-circle-xmark{% elif cat == 'success' %}fa-circle-check{% else %}fa-triangle-exclamation{% endif %}"></i>
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}" novalidate>
+      <div class="input-group-custom">
+        <label for="email">Email Address</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-envelope ico"></i>
+          <input type="email" id="email" name="email"
+                 value="{{ email|default('') }}"
+                 placeholder="Email address" required autocomplete="email" />
+        </div>
+      </div>
+
+      <div class="input-group-custom">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-lock ico"></i>
+          <input type="password" id="password" name="password"
+                 placeholder="Your password" required />
+          <button type="button" class="toggle-pw" onclick="togglePw()">
+            <i class="fa-solid fa-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-login" onclick="rippleEffect(event,this)">
+        <i class="fa-solid fa-right-to-bracket" style="margin-right:8px;"></i>Sign In & Get OTP
+      </button>
+    </form>
+
+    <div class="divider"><hr /><span>secure login</span><hr /></div>
+    <div class="trust-row">
+      <div class="trust-item"><i class="fa-solid fa-shield-halved"></i> Encrypted</div>
+      <div class="trust-item"><i class="fa-solid fa-key"></i> OTP Verified</div>
+      <div class="trust-item"><i class="fa-solid fa-lock"></i> Private</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function togglePw() {
+    const f = document.getElementById('password');
+    const i = document.getElementById('eyeIcon');
+    f.type = f.type === 'password' ? 'text' : 'password';
+    i.classList.toggle('fa-eye'); i.classList.toggle('fa-eye-slash');
+  }
+  function rippleEffect(e, btn) {
+    const c = document.createElement('span');
+    const d = Math.max(btn.clientWidth, btn.clientHeight);
+    const r = btn.getBoundingClientRect();
+    c.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+    c.classList.add('ripple'); btn.appendChild(c);
+    setTimeout(() => c.remove(), 700);
+  }
+</script>
+</body>
+</html>
